@@ -36,10 +36,12 @@ public class TransferService {
 
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
+    private final TransferStateMachine stateMachine;
 
-    public TransferService(JdbcTemplate jdbc, ObjectMapper json) {
+    public TransferService(JdbcTemplate jdbc, ObjectMapper json, TransferStateMachine stateMachine) {
         this.jdbc = jdbc;
         this.json = json;
+        this.stateMachine = stateMachine;
     }
 
     @Transactional
@@ -92,8 +94,10 @@ public class TransferService {
         UUID transferId = UUID.randomUUID();
         jdbc.update("UPDATE accounts SET balance = balance - ? WHERE id = ?", req.amount(), req.fromAccount());
         jdbc.update("UPDATE accounts SET balance = balance + ? WHERE id = ?", req.amount(), req.toAccount());
-        jdbc.update("INSERT INTO transfers (id, from_account, to_account, amount, currency, idempotency_key) VALUES (?, ?, ?, ?, ?, ?)",
-                transferId, req.fromAccount(), req.toAccount(), req.amount(), currency, key);
+        jdbc.update("INSERT INTO transfers (id, from_account, to_account, amount, currency, idempotency_key, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                transferId, req.fromAccount(), req.toAccount(), req.amount(), currency, key, TransferStatus.SUCCESSFUL.name());
+        // Internal (ledger-to-ledger) transfers settle instantly. Bank transfers will start at PENDING (Day 5).
+        stateMachine.created(transferId, TransferStatus.SUCCESSFUL, "internal transfer settled");
         jdbc.update("INSERT INTO ledger_entries (transfer_id, account_id, direction, amount) VALUES (?, ?, 'DEBIT', ?), (?, ?, 'CREDIT', ?)",
                 transferId, req.fromAccount(), req.amount(), transferId, req.toAccount(), req.amount());
 

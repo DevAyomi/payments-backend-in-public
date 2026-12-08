@@ -9,7 +9,7 @@ I'm Gbolagade Winner, a backend and AI engineer in Lagos. I'm sharing each step 
 | Day | Lesson | Status |
 |---|---|---|
 | 3 | [A transfer that never double-charges](lessons/day-03-idempotent-transfers.md) | ✅ `git checkout day-3` |
-| 4 | Transaction state machine + refunds that happen once | ⏳ |
+| 4 | [A transfer's life: state machine + refunds that happen once](lessons/day-04-state-machine.md) | ✅ `git checkout day-4` |
 | 5 | Webhooks with retries and a dead-letter queue | ⏳ |
 | 6 | POS settlement reconciliation | ⏳ |
 | 7 | Load test | ⏳ |
@@ -20,8 +20,10 @@ Days 1 and 2 were the intro and my story on LinkedIn. How to follow along: [less
 ## What's built so far
 
 - `POST /transfers`: moves money at most once, using an `Idempotency-Key` (Day 3)
+- `POST /transfers/{id}/reverse`: refunds a transfer exactly once (Day 4)
+- `GET /transfers/{id}`: a transfer and every status change it went through (Day 4)
 - A double-entry ledger, money in kobo as `BIGINT`, and Flyway migrations
-- 5 tests against a real PostgreSQL, including 50-requests-at-once race tests
+- 17 tests against a real PostgreSQL, including 50-requests-at-once race tests
 
 ## Run it
 
@@ -51,7 +53,7 @@ curl -i -X POST localhost:8080/transfers \
 
 ```
 src/main/java/dev/gbolagade/payments/   the app
-src/main/resources/db/migration/        database migrations (V1, V2…)
+src/main/resources/db/migration/        database migrations (V1, V2, V3…)
 src/test/java/dev/gbolagade/payments/   tests, one class per lesson
 lessons/                                one guide per day
 ```

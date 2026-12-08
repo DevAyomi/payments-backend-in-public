@@ -5,7 +5,7 @@ Each lesson is one piece of a real payments backend, built in Java and Spring Bo
 | Lesson | Topic | Code as it was that day |
 |---|---|---|
 | [Day 3](day-03-idempotent-transfers.md) | A transfer that never double-charges (idempotency) | `git checkout day-3` |
-| Day 4 | A transfer's life: the state machine, and refunds that happen once | coming soon |
+| [Day 4](day-04-state-machine.md) | A transfer's life: the state machine, and refunds that happen once | `git checkout day-4` |
 | Day 5 | Webhooks with retries and a dead-letter queue | coming soon |
 | Day 6 | POS settlement reconciliation | coming soon |
 | Day 7 | Load test | coming soon |
