@@ -1,0 +1,22 @@
+# Lessons
+
+Each lesson is one piece of a real payments backend, built in Java and Spring Boot. They build on each other: the code in this repo is the finished app so far, and every lesson points you to the exact classes and tests it added.
+
+| Lesson | Topic | Code as it was that day |
+|---|---|---|
+| [Day 3](day-03-idempotent-transfers.md) | A transfer that never double-charges (idempotency) | `git checkout day-3` |
+| Day 4 | A transfer's life: the state machine, and refunds that happen once | coming soon |
+| Day 5 | Webhooks with retries and a dead-letter queue | coming soon |
+| Day 6 | POS settlement reconciliation | coming soon |
+| Day 7 | Load test | coming soon |
+| Day 8 | AI support agent ("where's my money?") | coming soon |
+
+(Days 1 and 2 were the intro and my story on LinkedIn: no code.)
+
+## How to follow along
+
+1. Set up the project once (see [Run it](../README.md#run-it)).
+2. Check out the lesson's tag, e.g. `git checkout day-3`, to see the code exactly as it was that day.
+3. Read the lesson, then run its tests: `mvn test -Dtest=TransferIdempotencyTest`.
+4. Try the exercises at the end of each lesson before looking at the next day's code.
+5. `git checkout main` brings you back to the latest version.

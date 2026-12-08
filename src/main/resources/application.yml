@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: payments
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/moniepoint_build}
+    username: ${DB_USER:${USER}}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 20
+  flyway:
+    enabled: true
