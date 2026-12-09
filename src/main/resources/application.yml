@@ -9,3 +9,10 @@ spring:
       maximum-pool-size: 20
   flyway:
     enabled: true
+
+webhooks:
+  # Shared secret the bank uses to sign webhooks (HMAC-SHA256). Set a real one in production.
+  secret: ${BANK_WEBHOOK_SECRET:dev-secret-change-me}
+  max-attempts: 5     # then the event goes to the dead-letter queue
+  backoff-ms: 1000    # first retry after 1s, then 2s, 4s, 8s
+  poll-ms: 500        # how often the worker looks for due events

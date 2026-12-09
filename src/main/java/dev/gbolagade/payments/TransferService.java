@@ -96,7 +96,7 @@ public class TransferService {
         jdbc.update("UPDATE accounts SET balance = balance + ? WHERE id = ?", req.amount(), req.toAccount());
         jdbc.update("INSERT INTO transfers (id, from_account, to_account, amount, currency, idempotency_key, status) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 transferId, req.fromAccount(), req.toAccount(), req.amount(), currency, key, TransferStatus.SUCCESSFUL.name());
-        // Internal (ledger-to-ledger) transfers settle instantly. Bank transfers will start at PENDING (Day 5).
+        // Internal (ledger-to-ledger) transfers settle instantly. Bank payouts start at PROCESSING (see PayoutService).
         stateMachine.created(transferId, TransferStatus.SUCCESSFUL, "internal transfer settled");
         jdbc.update("INSERT INTO ledger_entries (transfer_id, account_id, direction, amount) VALUES (?, ?, 'DEBIT', ?), (?, ?, 'CREDIT', ?)",
                 transferId, req.fromAccount(), req.amount(), transferId, req.toAccount(), req.amount());

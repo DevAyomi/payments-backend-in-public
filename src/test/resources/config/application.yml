@@ -1,0 +1,6 @@
+# Tests: retry fast so the dead-letter test finishes in about a second.
+webhooks:
+  secret: test-secret
+  max-attempts: 4
+  backoff-ms: 100
+  poll-ms: 50

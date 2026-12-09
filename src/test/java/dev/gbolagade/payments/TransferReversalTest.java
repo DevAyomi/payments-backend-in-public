@@ -34,7 +34,7 @@ class TransferReversalTest {
 
     @BeforeEach
     void seed() {
-        jdbc.execute("TRUNCATE transfer_events, ledger_entries, transfers, idempotency_keys, accounts");
+        jdbc.execute("TRUNCATE webhook_events, transfer_events, ledger_entries, transfers, idempotency_keys, accounts");
         jdbc.update("INSERT INTO accounts (id, balance) VALUES ('ada', 1000000), ('bayo', 0), ('chidi', 0)"); // ada: NGN 10,000
     }
 
