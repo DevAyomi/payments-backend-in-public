@@ -11,7 +11,7 @@ I'm Gbolagade Winner, a backend and AI engineer in Lagos. I'm sharing each step 
 | 3 | [A transfer that never double-charges](lessons/day-03-idempotent-transfers.md) | ✅ `git checkout day-3` |
 | 4 | [A transfer's life: state machine + refunds that happen once](lessons/day-04-state-machine.md) | ✅ `git checkout day-4` |
 | 5 | [Bank webhooks: retries, duplicates and a dead-letter queue](lessons/day-05-webhooks.md) | ✅ `git checkout day-5` |
-| 6 | POS settlement reconciliation | ⏳ |
+| 6 | [End-of-day reconciliation: does the bank agree, to the kobo?](lessons/day-06-reconciliation.md) | ✅ `git checkout day-6` |
 | 7 | Load test | ⏳ |
 | 8 | AI support agent ("where's my money?") | ⏳ |
 
@@ -25,8 +25,10 @@ Days 1 and 2 were the intro and my story on LinkedIn. How to follow along: [less
 - `POST /payouts`: send money to another bank; it waits at PROCESSING until the bank answers (Day 5)
 - `POST /webhooks/bank`: signed bank webhooks, stored once, retried with backoff, dead-lettered if they keep failing (Day 5)
 - `GET /webhooks/dead`, `POST /webhooks/{eventId}/replay`: the dead-letter queue (Day 5)
+- `POST /reconciliations?date=…`: upload the bank's end-of-day report (CSV). Every payout is checked to the kobo; stuck ones are finished, the rest are flagged for a person (Day 6)
+- `GET /reconciliations/{id}`: a run's totals and every break (Day 6)
 - A double-entry ledger, money in kobo as `BIGINT`, and Flyway migrations
-- 26 tests against a real PostgreSQL, including 50-requests-at-once race tests
+- 34 tests against a real PostgreSQL, including 50-requests-at-once race tests
 
 ## Run it
 

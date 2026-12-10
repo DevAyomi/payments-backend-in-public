@@ -34,17 +34,17 @@ public class WebhookProcessor {
     private static final Logger log = LoggerFactory.getLogger(WebhookProcessor.class);
 
     private final JdbcTemplate jdbc;
-    private final TransferStateMachine stateMachine;
+    private final PayoutSettlement settlement;
     private final TransactionTemplate tx;
     private final TransactionTemplate savepoint;
     private final int maxAttempts;
     private final long backoffMs;
 
-    public WebhookProcessor(JdbcTemplate jdbc, TransferStateMachine stateMachine, PlatformTransactionManager txManager,
+    public WebhookProcessor(JdbcTemplate jdbc, PayoutSettlement settlement, PlatformTransactionManager txManager,
                             @Value("${webhooks.max-attempts:5}") int maxAttempts,
                             @Value("${webhooks.backoff-ms:1000}") long backoffMs) {
         this.jdbc = jdbc;
-        this.stateMachine = stateMachine;
+        this.settlement = settlement;
         this.tx = new TransactionTemplate(txManager);
         this.savepoint = new TransactionTemplate(txManager);
         this.savepoint.setPropagationBehavior(TransactionDefinition.PROPAGATION_NESTED);
@@ -77,7 +77,8 @@ public class WebhookProcessor {
 
             try {
                 // A savepoint: if applying fails, only its changes roll back, and we can still record the failure.
-                savepoint.executeWithoutResult(s -> apply(eventId, transferId, target));
+                // PayoutSettlement is shared with Day 6 reconciliation, so a refund happens once whichever path gets there first.
+                savepoint.executeWithoutResult(s -> settlement.settle(transferId, target, "bank event " + eventId));
                 jdbc.update("UPDATE webhook_events SET state = 'PROCESSED', attempts = ?, processed_at = now(), last_error = NULL WHERE event_id = ?",
                         attempts, eventId);
             } catch (IllegalTransitionException ex) {
@@ -99,27 +100,5 @@ public class WebhookProcessor {
             return true;
         });
         return Boolean.TRUE.equals(handled);
-    }
-
-    private void apply(String eventId, UUID transferId, TransferStatus target) {
-        List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT from_account, amount FROM transfers WHERE id = ?", transferId);
-        if (rows.isEmpty()) {
-            throw new IllegalStateException("Transfer " + transferId + " not found yet");
-        }
-
-        // The same state machine as Day 4 decides whether this event makes sense.
-        stateMachine.transition(transferId, TransferStatus.PROCESSING, target, "bank event " + eventId);
-
-        if (target == TransferStatus.FAILED) {
-            // The bank couldn't deliver it: give the money back, exactly once.
-            String sender = (String) rows.get(0).get("from_account");
-            long amount = ((Number) rows.get(0).get("amount")).longValue();
-            jdbc.queryForList("SELECT id FROM accounts WHERE id IN (?, ?) ORDER BY id FOR UPDATE", sender, PayoutService.SETTLEMENT);
-            jdbc.update("UPDATE accounts SET balance = balance - ? WHERE id = ?", amount, PayoutService.SETTLEMENT);
-            jdbc.update("UPDATE accounts SET balance = balance + ? WHERE id = ?", amount, sender);
-            jdbc.update("INSERT INTO ledger_entries (transfer_id, account_id, direction, amount) VALUES (?, ?, 'DEBIT', ?), (?, ?, 'CREDIT', ?)",
-                    transferId, PayoutService.SETTLEMENT, amount, transferId, sender, amount);
-        }
     }
 }
